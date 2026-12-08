@@ -28,9 +28,9 @@ export const CONDITIONS = [
 ];
 
 export const DURATIONS = [
-  { id: 5, label: '5분', subtitle: '가볍게 틈새 운동' },
-  { id: 10, label: '10분', subtitle: '가장 추천하는 균형 루틴' },
-  { id: 20, label: '20분', subtitle: '충분한 몰입 운동' }
+  { id: 30, label: '30분', subtitle: '가볍게 땀 내는 기본 루틴' },
+  { id: 60, label: '1시간', subtitle: '가장 추천하는 균형 루틴' },
+  { id: 120, label: '2시간', subtitle: '충분한 집중 트레이닝' }
 ];
 
 export const GOALS = [
@@ -517,27 +517,28 @@ export function formatSeconds(totalSeconds) {
 
 /**
  * 선택된 (컨디션, 시간, 목표)에 맞는 추천 루틴 생성
- * - 5분: 3개 운동
- * - 10분: 4개 운동
- * - 20분: 5개 운동
- * - 모든 카드의 운동 시간 합계는 정확히 선택된 시간(300초 / 600초 / 1200초)과 일치하도록 15초 단위로 깔끔하게 배분
+ * - 30분: 4개 운동
+ * - 1시간(60분): 5개 운동
+ * - 2시간(120분): 5개 운동
+ * - 모든 카드의 운동 시간 합계는 정확히 선택된 시간(1800초 / 3600초 / 7200초)과 일치하도록 1분(60초) 단위로 배분
  */
 export function generateRoutine(conditionId, durationMinutes, goalId) {
   const pool = EXERCISE_POOLS[goalId]?.[conditionId] || EXERCISE_POOLS.stretching.normal;
   const conditionMeta = CONDITIONS.find((c) => c.id === conditionId) || CONDITIONS[1];
+  const durationMeta = DURATIONS.find((d) => d.id === durationMinutes) || DURATIONS[1];
   const goalMeta = GOALS.find((g) => g.id === goalId) || GOALS[0];
 
-  const cardCount = durationMinutes === 5 ? 3 : durationMinutes === 10 ? 4 : 5;
+  const cardCount = durationMeta.id === 30 ? 4 : 5;
   const selected = pool.slice(0, cardCount);
 
-  const totalSeconds = durationMinutes * 60;
-  const stepUnit = 15; // 15초 단위로 배분
+  const totalSeconds = durationMeta.id * 60;
+  const stepUnit = 60; // 1분 단위로 배분
   const totalUnits = totalSeconds / stepUnit;
   const weightSum = selected.reduce((sum, item) => sum + item.weight, 0);
 
   // 가중치 비례 배분 후 반올림 오차 보정
   const unitAllocations = selected.map((item) =>
-    Math.max(2, Math.round((item.weight / weightSum) * totalUnits))
+    Math.max(3, Math.round((item.weight / weightSum) * totalUnits))
   );
 
   let diff = totalUnits - unitAllocations.reduce((sum, u) => sum + u, 0);
@@ -546,7 +547,7 @@ export function generateRoutine(conditionId, durationMinutes, goalId) {
     if (diff > 0) {
       unitAllocations[idx % cardCount] += 1;
       diff -= 1;
-    } else if (unitAllocations[idx % cardCount] > 2) {
+    } else if (unitAllocations[idx % cardCount] > 3) {
       unitAllocations[idx % cardCount] -= 1;
       diff += 1;
     }
@@ -556,7 +557,7 @@ export function generateRoutine(conditionId, durationMinutes, goalId) {
   const exercises = selected.map((item, i) => {
     const seconds = unitAllocations[i] * stepUnit;
     return {
-      id: `${conditionId}-${durationMinutes}-${goalId}-${i + 1}`,
+      id: `${conditionId}-${durationMeta.id}-${goalId}-${i + 1}`,
       order: i + 1,
       name: item.name,
       area: item.area,
@@ -575,10 +576,11 @@ export function generateRoutine(conditionId, durationMinutes, goalId) {
       : '저자극 · 회복';
 
   return {
-    title: `${goalMeta.label} ${durationMinutes}분 맞춤 루틴`,
+    title: `${goalMeta.label} ${durationMeta.label} 맞춤 루틴`,
     conditionMeta,
     goalMeta,
-    durationMinutes,
+    durationMinutes: durationMeta.id,
+    durationLabel: durationMeta.label,
     intensityLabel,
     exercises
   };
