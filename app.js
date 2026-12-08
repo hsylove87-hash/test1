@@ -56,9 +56,9 @@ function savePersistedState(state) {
 const persisted = loadPersistedState();
 
 const state = {
-  condition: persisted?.condition || 'normal',
-  duration: persisted?.duration || 10,
-  goal: persisted?.goal || 'stretching',
+  condition: CONDITIONS.some((c) => c.id === persisted?.condition) ? persisted.condition : 'normal',
+  duration: DURATIONS.some((d) => d.id === persisted?.duration) ? persisted.duration : 60,
+  goal: GOALS.some((g) => g.id === persisted?.goal) ? persisted.goal : 'stretching',
   checkedIds: new Set(persisted?.checkedIds || []),
   completion: persisted?.completion || null
 };
@@ -212,7 +212,7 @@ function renderRoutine() {
 
   els.summaryConditionChip.className = `meta-chip ${routine.conditionMeta.badgeClass}`;
   els.summaryConditionChip.textContent = `${routine.conditionMeta.emoji} 컨디션 ${routine.conditionMeta.label}`;
-  els.summaryDurationChip.textContent = `⏱ ${routine.durationMinutes}분`;
+  els.summaryDurationChip.textContent = `⏱ ${routine.durationLabel}`;
   els.summaryIntensityChip.textContent = routine.intensityLabel;
 
   els.routineTitle.textContent = routine.title;
