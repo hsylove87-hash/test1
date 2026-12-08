@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>오늘의 컨디션 맞춤 운동</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 헤더 -->
+    <header class="app-header">
+      <div class="header-top">
+        <span id="todayDate" class="date-label">오늘</span>
+        <span id="headerStatusBadge" class="status-pill is-pending" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="headerStatusText">오늘 운동 전</span>
+        </span>
+      </div>
+      <h1 class="app-title">오늘의 컨디션 맞춤 운동</h1>
+      <p class="app-subtitle">몸 상태와 시간에 딱 맞는 가벼운 루틴을 추천해 드려요.</p>
+    </header>
+
+    <!-- 오늘 운동 완료 상태 배너 (완료 시 표시) -->
+    <section
+      id="completionBanner"
+      class="completion-banner hidden"
+      aria-live="polite"
+      aria-label="오늘 운동 완료 상태"
+    >
+      <div class="completion-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      </div>
+      <div class="completion-body">
+        <div class="completion-title-row">
+          <strong class="completion-title">오늘 운동 완료!</strong>
+          <span id="completionTimeTag" class="completion-time"></span>
+        </div>
+        <p id="completionSummary" class="completion-desc"></p>
+      </div>
+      <button id="resetCompletionBtn" type="button" class="btn-ghost-sm">
+        완료 취소
+      </button>
+    </section>
+
+    <main class="main-content">
+      <!-- 1. 선택 영역 -->
+      <section class="selector-panel card-surface" aria-label="운동 조건 선택">
+        <!-- 컨디션 -->
+        <div class="filter-group">
+          <div class="filter-header">
+            <h2 class="filter-title">오늘 컨디션</h2>
+            <span id="conditionHint" class="filter-hint">무난한 하루예요</span>
+          </div>
+          <div id="conditionGroup" class="option-grid cols-3" role="radiogroup" aria-label="오늘 컨디션"></div>
+        </div>
+
+        <!-- 운동 가능 시간 -->
+        <div class="filter-group">
+          <div class="filter-header">
+            <h2 class="filter-title">운동 가능 시간</h2>
+            <span id="durationHint" class="filter-hint">가장 추천하는 균형 루틴</span>
+          </div>
+          <div id="durationGroup" class="option-grid cols-3" role="radiogroup" aria-label="운동 가능 시간"></div>
+        </div>
+
+        <!-- 운동 목표 -->
+        <div class="filter-group">
+          <div class="filter-header">
+            <h2 class="filter-title">운동 목표</h2>
+            <span id="goalHint" class="filter-hint">유연성 · 이완</span>
+          </div>
+          <div id="goalGroup" class="option-grid cols-2" role="radiogroup" aria-label="운동 목표"></div>
+        </div>
+      </section>
+
+      <!-- 2. 추천 루틴 요약 및 카드 목록 -->
+      <section class="routine-section" aria-label="오늘의 추천 운동 루틴">
+        <div class="routine-summary-card card-surface">
+          <div class="summary-badges">
+            <span id="summaryConditionChip" class="meta-chip tone-normal">🌿 컨디션 보통</span>
+            <span id="summaryDurationChip" class="meta-chip">⏱ 10분</span>
+            <span id="summaryIntensityChip" class="meta-chip">균형 · 적정</span>
+          </div>
+          <div class="summary-heading-row">
+            <h2 id="routineTitle" class="routine-title">스트레칭 10분 맞춤 루틴</h2>
+            <span id="cardProgressText" class="progress-count">0 / 4 완료</span>
+          </div>
+          <p id="routineAdvice" class="routine-advice"></p>
+        </div>
+
+        <div id="routineCards" class="routine-cards"></div>
+      </section>
+    </main>
+
+    <!-- 하단 고정/배치 완료 액션 영역 -->
+    <footer class="action-footer">
+      <div class="action-inner">
+        <button id="completeWorkoutBtn" type="button" class="btn-complete">
+          <span class="btn-complete-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+          <span id="completeBtnLabel">오늘 운동 완료하기</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
